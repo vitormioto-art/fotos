@@ -1,0 +1,1 @@
+postgresql://postgres:[vEK8ZkIRLz7xppmk]@db.jvfbykwubrgyrcpavwmg.supabase.co:5432/postgres
