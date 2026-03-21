@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
 export async function GET() {
-  const orders = await prisma.order.findMany({
+  const order = await prisma.$transaction(async (tx: typeof prisma) => {
     include: { customer: true, location: true, payment: true, gallery: true },
     orderBy: { createdAt: 'desc' },
     take: 50,
