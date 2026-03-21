@@ -12,7 +12,7 @@ export async function GET() {
       prisma.order.groupBy({ by: ['status'], _count: { id: true } }),
     ])
 
-  const faturamentoTotal = pagamentos.reduce((acc, p) => acc + Number(p.amount), 0)
+  const faturamentoTotal = pagamentos.reduce((acc: number, p: any) => acc + Number(p.amount), 0)
   const ticketMedio = pedidosPagos > 0 ? faturamentoTotal / pedidosPagos : 0
 
   const metodosMap: Record<string, { total: number; count: number }> = {}
