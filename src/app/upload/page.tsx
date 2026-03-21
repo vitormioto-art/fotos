@@ -1,15 +1,9 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 
-type Gallery = {
-  id: string
-  slug: string
-  order?: { code: string; customer: { name: string } }
-}
-
-export default function UploadPage() {
+function UploadContent() {
   const { status } = useSession()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -153,5 +147,14 @@ export default function UploadPage() {
 
       </div>
     </div>
+  )
+}
+
+
+export default function UploadPage() {
+  return (
+    <Suspense fallback={null}>
+      <UploadContent />
+    </Suspense>
   )
 }

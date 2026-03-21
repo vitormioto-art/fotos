@@ -1,27 +1,9 @@
 'use client'
-import { useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'next/navigation'
+import { useEffect, useState, useRef, Suspense } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 
-type Photo = {
-  id: string
-  url: string
-  thumbnailUrl?: string
-  filename: string
-}
-
-type Gallery = {
-  id: string
-  slug: string
-  title?: string
-  expiresAt?: string
-  order?: {
-    code: string
-    customer: { name: string }
-  }
-  photos: Photo[]
-}
-
-export default function GalleryPage() {
+function GalleryContent() {
   const params = useParams()
   const searchParams = useSearchParams()
   const token = searchParams.get('token')
@@ -134,5 +116,21 @@ export default function GalleryPage() {
         </div>
       )}
     </div>
+  )
+}
+
+function GalleryContent() {
+  return (
+    <Suspense fallback={null}>
+      <GalleryContent />
+    </Suspense>
+  )
+}
+
+export default function GalleryPage() {
+  return (
+    <Suspense fallback={null}>
+      <GalleryContent />
+    </Suspense>
   )
 }
