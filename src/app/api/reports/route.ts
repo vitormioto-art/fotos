@@ -16,7 +16,7 @@ export async function GET() {
   const ticketMedio = pedidosPagos > 0 ? faturamentoTotal / pedidosPagos : 0
 
   const metodosMap: Record<string, { total: number; count: number }> = {}
-  pagamentos.forEach(p => {
+  pagamentos.forEach((p: any) => {
     if (!metodosMap[p.method]) metodosMap[p.method] = { total: 0, count: 0 }
     metodosMap[p.method].total += Number(p.amount)
     metodosMap[p.method].count += 1
@@ -25,9 +25,9 @@ export async function GET() {
 
   const sete = new Date()
   sete.setDate(sete.getDate() - 7)
-  const recentes = pagamentos.filter(p => new Date(p.createdAt) >= sete)
+  const recentes = pagamentos.filter((p: any) => new Date(p.createdAt) >= sete)
   const diasMap: Record<string, { total: number; pedidos: number }> = {}
-  recentes.forEach(p => {
+  recentes.forEach((p: any) => {
     const dia = new Date(p.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
     if (!diasMap[dia]) diasMap[dia] = { total: 0, pedidos: 0 }
     diasMap[dia].total += Number(p.amount)
