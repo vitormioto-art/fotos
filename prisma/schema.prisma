@@ -1,0 +1,227 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  name      String
+  email     String     @unique
+  password  String
+  role      Role       @default(OPERATOR)
+  active    Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  orders    Order[]
+  photos    Photo[]
+  logs      AuditLog[]
+
+  @@index([email])
+}
+
+enum Role {
+  ADMIN
+  OPERATOR
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  code      String   @unique @default(cuid())
+  createdAt DateTime @default(now())
+  orders    Order[]
+
+  @@index([phone])
+  @@index([code])
+}
+
+model Location {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  orders      Order[]
+  galleries   Gallery[]
+
+  @@index([slug])
+}
+
+model Gallery {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String?
+  accessToken String    @unique @default(cuid())
+  expiresAt   DateTime?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  locationId  String?
+  location    Location? @relation(fields: [locationId], references: [id])
+  orderId     String?   @unique
+  order       Order?    @relation(fields: [orderId], references: [id])
+  photos      Photo[]
+  qrCode      QrCode?
+
+  @@index([slug])
+  @@index([accessToken])
+}
+
+model Photo {
+  id           String      @id @default(cuid())
+  filename     String
+  url          String
+  thumbnailUrl String?
+  size         Int?
+  width        Int?
+  height       Int?
+  uploadedAt   DateTime    @default(now())
+  uploadedById String
+  uploadedBy   User        @relation(fields: [uploadedById], references: [id])
+  galleryId    String
+  gallery      Gallery     @relation(fields: [galleryId], references: [id])
+  orderItems   OrderItem[]
+
+  @@index([galleryId])
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  code        String      @unique
+  status      OrderStatus @default(PENDING)
+  notes       String?
+  totalAmount Decimal?    @db.Decimal(10, 2)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  customerId  String
+  customer    Customer    @relation(fields: [customerId], references: [id])
+  locationId  String?
+  location    Location?   @relation(fields: [locationId], references: [id])
+  operatorId  String
+  operator    User        @relation(fields: [operatorId], references: [id])
+  items       OrderItem[]
+  payment     Payment?
+  gallery     Gallery?
+  print       PrintJob?
+
+  @@index([code])
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum OrderStatus {
+  PENDING
+  PHOTOS_UPLOADED
+  AWAITING_PAYMENT
+  PAID
+  COMPLETED
+  CANCELLED
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  quantity  Int      @default(1)
+  unitPrice Decimal  @db.Decimal(10, 2)
+  type      ItemType @default(DIGITAL)
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  photoId   String
+  photo     Photo    @relation(fields: [photoId], references: [id])
+
+  @@index([orderId])
+}
+
+enum ItemType {
+  DIGITAL
+  PRINT_10x15
+  PRINT_15x21
+  PRINT_A4
+}
+
+model Payment {
+  id         String        @id @default(cuid())
+  method     PaymentMethod
+  status     PaymentStatus @default(PENDING)
+  amount     Decimal       @db.Decimal(10, 2)
+  externalId String?
+  paidAt     DateTime?
+  createdAt  DateTime      @default(now())
+  orderId    String        @unique
+  order      Order         @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@index([status])
+}
+
+enum PaymentMethod {
+  CASH
+  PIX
+  CREDIT_CARD
+  DEBIT_CARD
+  COURTESY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  CANCELLED
+}
+
+model QrCode {
+  id         String   @id @default(cuid())
+  url        String
+  imageUrl   String?
+  scans      Int      @default(0)
+  createdAt  DateTime @default(now())
+  galleryId  String   @unique
+  gallery    Gallery  @relation(fields: [galleryId], references: [id])
+  accessLogs QrScan[]
+}
+
+model QrScan {
+  id        String   @id @default(cuid())
+  ip        String?
+  userAgent String?
+  scannedAt DateTime @default(now())
+  qrCodeId  String
+  qrCode    QrCode   @relation(fields: [qrCodeId], references: [id])
+}
+
+model PrintJob {
+  id        String      @id @default(cuid())
+  status    PrintStatus @default(QUEUED)
+  printedAt DateTime?
+  createdAt DateTime    @default(now())
+  orderId   String      @unique
+  order     Order       @relation(fields: [orderId], references: [id])
+}
+
+enum PrintStatus {
+  QUEUED
+  PRINTING
+  DONE
+  FAILED
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  entity    String?
+  entityId  String?
+  meta      Json?
+  createdAt DateTime @default(now())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+}
