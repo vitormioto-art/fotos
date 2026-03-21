@@ -44,6 +44,6 @@ export async function GET() {
     ticketMedio,
     porMetodo,
     porDia,
-    porStatus: porStatus.map(s => ({ status: s.status, count: s._count.id })),
+    porStatus: porStatus.map((s: any) => ({ status: s.status, count: s._count.id })),
   })
 }
