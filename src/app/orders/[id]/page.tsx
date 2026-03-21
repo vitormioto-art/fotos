@@ -165,7 +165,7 @@ export default function OrderDetailPage() {
           <h2 className="text-xs font-medium text-gray-400 uppercase mb-3">Acoes</h2>
           <div className="flex flex-wrap gap-3">
             <button
-              onClick={() => router.push(`/upload?galleryId=${order.gallery?.id ?? ''}`)}
+              onClick={() => router.push(`/upload?galleryId=${order.gallery?.slug ?? ''}`)}
               className="text-sm bg-blue-50 text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-100"
             >
               Upload fotos
