@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   const slug = code.toLowerCase().replace(/-/g, '')
   const token = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)
 
-  const order = await prisma.$transaction(async (tx) => {
+  const order = await prisma.$transaction(async (tx: typeof prisma) => {
     const order = await tx.order.create({
       data: {
         id: Math.random().toString(36).slice(2),
