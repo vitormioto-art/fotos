@@ -11,12 +11,3 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
 }
-```
-
-Salve com **Ctrl+S.**
-
----
-
-Agora abra no navegador:
-```
-http://localhost:3000/api/test
