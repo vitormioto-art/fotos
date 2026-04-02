@@ -123,7 +123,7 @@ export default function GalleryPage() {
               Fechar
             </button>
             <img src={selected.url} alt={selected.filename} className="w-full rounded-lg" />
-            
+            <a
               href={selected.url}
               target="_blank"
               rel="noreferrer"
