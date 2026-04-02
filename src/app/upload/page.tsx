@@ -149,6 +149,12 @@ function UploadContent() {
     </div>
   )
 }
+type Gallery = {
+  id: string
+  slug: string
+  order?: { code: string; customer: { name: string } }
+}
+```
 
 
 export default function UploadPage() {
